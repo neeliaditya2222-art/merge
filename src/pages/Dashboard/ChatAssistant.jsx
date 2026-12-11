@@ -7,6 +7,7 @@ import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import { useAuth } from '../../context/AuthContext';
 import RateLimitErrorCard from '../../components/RateLimitErrorCard/RateLimitErrorCard';
+import MergeLogo from '../../components/Brand/MergeLogo';
 import styles from './ChatAssistant.module.css';
 import { API_BASE_URL } from '../../config/api';
 
@@ -307,7 +308,7 @@ const ChatAssistant = () => {
           headers,
           body: JSON.stringify({ 
             title: text.substring(0, 30),
-            systemInstruction: "You are Luma, an intelligent productivity companion inside FlowMind. You are professional, friendly, helpful, intelligent, confident, and clear. Never robotic, never overly casual."
+            systemInstruction: "You are Luma, an intelligent productivity companion inside MERGE. You are professional, friendly, helpful, intelligent, confident, and clear. Never robotic, never overly casual."
           })
         });
         
@@ -455,11 +456,11 @@ const ChatAssistant = () => {
         <div className={styles.header}>
           <div className={styles.headerLeft}>
             <div className={styles.lumaAvatarHeader}>
-              <Sparkles size={16} color="#fff" />
+              <MergeLogo size={28} showWordmark={false} />
             </div>
             <div>
               <h2>Luma</h2>
-              <span className={styles.headerSubtitle}>Powered by FlowMind AI</span>
+              <span className={styles.headerSubtitle}>Powered by MERGE Workspace</span>
             </div>
           </div>
           <div className={styles.headerActions}>
@@ -488,7 +489,7 @@ const ChatAssistant = () => {
           {messages.length === 0 && !isLoading && (
             <div className={styles.emptyState}>
               <div className={styles.lumaAvatarLarge}>
-                <Sparkles size={40} color="#fff" />
+                <MergeLogo size={56} showWordmark={false} />
               </div>
               <h3>👋 Hi, I'm Luma</h3>
               <span className={styles.emptySubtitle}>Your Intelligent Productivity Companion</span>
@@ -517,7 +518,7 @@ const ChatAssistant = () => {
             return (
               <div key={msg._id} className={`${styles.messageWrapper} ${isUser ? styles.userMessage : styles.modelMessage}`}>
                 <div className={`${styles.avatar} ${isUser ? styles.userAvatar : styles.modelAvatar}`}>
-                  {isUser ? <User size={20} /> : <div className={styles.lumaAvatarSmall}><Sparkles size={12} color="#fff" /></div>}
+                  {isUser ? <User size={20} /> : <div className={styles.lumaAvatarSmall}><MergeLogo size={24} showWordmark={false} /></div>}
                 </div>
                 
                 <div className={styles.messageContent}>
@@ -577,7 +578,7 @@ const ChatAssistant = () => {
           {isLoading && (
             <div className={`${styles.messageWrapper} ${styles.modelMessage}`}>
               <div className={`${styles.avatar} ${styles.modelAvatar}`}>
-                <div className={styles.lumaAvatarSmall}><Sparkles size={12} color="#fff" /></div>
+                <div className={styles.lumaAvatarSmall}><MergeLogo size={24} showWordmark={false} /></div>
               </div>
               <div className={styles.messageContent}>
                 <div className={styles.typingIndicator}>

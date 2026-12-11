@@ -141,7 +141,7 @@ const Profile = () => {
             style={{
               width: '80px', height: '80px', borderRadius: '50%', background: 'var(--btn-gradient)', 
               display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontSize: '2rem', fontWeight: 'bold',
-              boxShadow: '0 4px 20px rgba(99, 102, 241, 0.4)', position: 'relative', cursor: 'pointer', overflow: 'hidden'
+              boxShadow: '0 4px 20px var(--color-accent-soft)', position: 'relative', cursor: 'pointer', overflow: 'hidden'
             }}
             onClick={() => fileInputRef.current?.click()}
             title="Click to change avatar"
@@ -203,7 +203,7 @@ const Profile = () => {
         </Card>
 
         <Card className={styles.statCard}>
-          <div className={styles.statIcon} style={{ color: '#8B5CF6', backgroundColor: 'var(--color-secondary)' }}>
+          <div className={styles.statIcon} style={{ color: 'var(--color-accent)', backgroundColor: 'var(--color-secondary)' }}>
             <Zap size={24} />
           </div>
           <div className={styles.statInfo}>

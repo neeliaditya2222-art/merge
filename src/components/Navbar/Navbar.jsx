@@ -1,8 +1,10 @@
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { Sparkles, Menu, X, ArrowRight } from 'lucide-react';
+import { Menu, X, ArrowRight, Sun, Moon } from 'lucide-react';
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../../context/AuthContext';
+import { useTheme } from '../../context/ThemeContext';
 import { motion, AnimatePresence } from 'framer-motion';
+import MergeLogo from '../Brand/MergeLogo';
 import styles from './Navbar.module.css';
 
 const NAV_SECTIONS = ['hero', 'features', 'about', 'contact'];
@@ -12,10 +14,10 @@ const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState('hero');
   const { currentUser } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Track scroll position for sticky effect
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 20);
@@ -24,7 +26,6 @@ const Navbar = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Track active section with IntersectionObserver
   useEffect(() => {
     if (location.pathname !== '/') return;
 
@@ -51,7 +52,6 @@ const Navbar = () => {
     setIsOpen(false);
     if (location.pathname !== '/') {
       navigate('/');
-      // Wait for navigation then scroll
       setTimeout(() => {
         const el = document.getElementById(sectionId);
         if (el) el.scrollIntoView({ behavior: 'smooth' });
@@ -84,13 +84,10 @@ const Navbar = () => {
     <header className={`${styles.header} ${scrolled ? styles.scrolled : ''}`}>
       <div className={`container ${styles.navContainer}`}>
         <a href="/" onClick={handleLogoClick} className={styles.logo}>
-          <div className={styles.logoGlow}>
-            <Sparkles className={styles.logoIcon} />
-          </div>
-          <span>FlowMind AI</span>
+          <MergeLogo size={30} />
         </a>
-        
-        <nav className={styles.navLinks}>
+
+        <nav className={styles.navLinks} aria-label="Primary">
           {navItems.map(item => (
             <button
               key={item.section}
@@ -106,6 +103,16 @@ const Navbar = () => {
         </nav>
 
         <div className={styles.authButtons}>
+          <button
+            type="button"
+            className={styles.themeBtn}
+            onClick={toggleTheme}
+            title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            aria-label="Toggle theme"
+          >
+            {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
+          </button>
+
           {currentUser ? (
             <Link to="/dashboard">
               <button className={styles.dashboardBtn}>
@@ -126,12 +133,21 @@ const Navbar = () => {
           )}
         </div>
 
-        <button className={styles.mobileMenuBtn} onClick={() => setIsOpen(!isOpen)} aria-label="Toggle menu">
-          {isOpen ? <X size={24} /> : <Menu size={24} />}
-        </button>
+        <div className={styles.mobileControls}>
+          <button
+            type="button"
+            className={styles.themeBtn}
+            onClick={toggleTheme}
+            aria-label="Toggle theme"
+          >
+            {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
+          </button>
+          <button className={styles.mobileMenuBtn} onClick={() => setIsOpen(!isOpen)} aria-label="Toggle menu">
+            {isOpen ? <X size={22} /> : <Menu size={22} />}
+          </button>
+        </div>
       </div>
 
-      {/* Mobile Menu */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -139,7 +155,7 @@ const Navbar = () => {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.25 }}
+            transition={{ duration: 0.22 }}
           >
             <nav className={styles.mobileNav}>
               {navItems.map((item, i) => (
@@ -147,9 +163,9 @@ const Navbar = () => {
                   key={item.section}
                   className={`${styles.mobileLink} ${activeSection === item.section ? styles.activeMobileLink : ''}`}
                   onClick={() => scrollToSection(item.section)}
-                  initial={{ opacity: 0, x: -20 }}
+                  initial={{ opacity: 0, x: -12 }}
                   animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: i * 0.05 }}
+                  transition={{ delay: i * 0.04 }}
                 >
                   {item.label}
                 </motion.button>
@@ -157,7 +173,7 @@ const Navbar = () => {
               <div className={styles.mobileDivider} />
               {currentUser ? (
                 <Link to="/dashboard" onClick={() => setIsOpen(false)}>
-                  <button className={styles.getStartedBtn} style={{ width: '100%' }}>
+                  <button className={styles.getStartedBtn} style={{ width: '100%', justifyContent: 'center' }}>
                     Dashboard <ArrowRight size={16} />
                   </button>
                 </Link>
@@ -167,7 +183,7 @@ const Navbar = () => {
                     <button className={styles.loginBtn} style={{ width: '100%' }}>Login</button>
                   </Link>
                   <Link to="/signup" onClick={() => setIsOpen(false)}>
-                    <button className={styles.getStartedBtn} style={{ width: '100%' }}>
+                    <button className={styles.getStartedBtn} style={{ width: '100%', justifyContent: 'center' }}>
                       Get Started <ArrowRight size={16} />
                     </button>
                   </Link>

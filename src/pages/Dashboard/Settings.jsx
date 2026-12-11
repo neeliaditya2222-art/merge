@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
 import Card from '../../components/Card/Card';
 import Button from '../../components/Button/Button';
-import { Bell, Loader2, Check, Mail, FileText } from 'lucide-react';
+import { Bell, Loader2, Check, Mail, FileText, Sun, Moon, Monitor } from 'lucide-react';
 import styles from './DashboardPages.module.css';
 import { useAuth } from '../../context/AuthContext';
+import { useTheme } from '../../context/ThemeContext';
 import { motion } from 'framer-motion';
 import { API_BASE_URL } from '../../config/api';
 
@@ -14,6 +15,7 @@ const itemVariants = {
 
 const Settings = () => {
   const { currentUser, dbUser, updateDbUser } = useAuth();
+  const { theme, setTheme } = useTheme();
   const [emailAlerts, setEmailAlerts] = useState(true);
   const [weeklyDigest, setWeeklyDigest] = useState(true);
   const [loading, setLoading] = useState(false);
@@ -66,10 +68,44 @@ const Settings = () => {
     <div className={styles.page}>
       <header className={styles.pageHeader}>
         <h1 className={styles.pageTitle}>Preferences</h1>
-        <p className={styles.pageSubtitle}>Customize your FlowMind AI experience to suit your workflow.</p>
+        <p className={styles.pageSubtitle}>Customize your MERGE Workspace experience to suit your workflow.</p>
       </header>
 
-      <motion.div variants={itemVariants} initial="hidden" animate="show" style={{ maxWidth: '600px' }}>
+      <motion.div variants={itemVariants} initial="hidden" animate="show" style={{ maxWidth: '640px', display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+        <Card>
+          <h3 className={styles.sectionTitle} style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '1rem' }}>
+            <Monitor size={19} style={{ color: 'var(--color-primary)' }} /> Appearance
+          </h3>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+            <button
+              type="button"
+              onClick={() => setTheme('light')}
+              style={{
+                display: 'flex', alignItems: 'center', gap: '0.65rem', padding: '0.85rem 1rem',
+                borderRadius: 'var(--radius-md)',
+                border: theme === 'light' ? '1.5px solid #244B42' : '1px solid var(--border-color)',
+                background: theme === 'light' ? 'var(--color-accent-soft)' : 'var(--bg-input)',
+                color: 'var(--text-main)', fontWeight: theme === 'light' ? 600 : 500, cursor: 'pointer'
+              }}
+            >
+              <Sun size={17} /><span>Light Mode</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setTheme('dark')}
+              style={{
+                display: 'flex', alignItems: 'center', gap: '0.65rem', padding: '0.85rem 1rem',
+                borderRadius: 'var(--radius-md)',
+                border: theme === 'dark' ? '1.5px solid #A9BBA9' : '1px solid var(--border-color)',
+                background: theme === 'dark' ? 'var(--color-accent-soft)' : 'var(--bg-input)',
+                color: 'var(--text-main)', fontWeight: theme === 'dark' ? 600 : 500, cursor: 'pointer'
+              }}
+            >
+              <Moon size={17} /><span>Dark Mode</span>
+            </button>
+          </div>
+        </Card>
+
         <Card>
           <h3 className={styles.sectionTitle} style={{display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '1.5rem'}}>
             <Bell size={20} style={{color: 'var(--color-primary)'}}/> Notifications

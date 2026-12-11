@@ -1,6 +1,18 @@
 import { useState, useEffect } from 'react';
 import Card from '../../components/Card/Card';
-import { CheckCircle2, Clock, Zap, Bot, ArrowRight, Loader2, Sparkles, FileText, Mail, Settings } from 'lucide-react';
+import {
+  Clock,
+  Zap,
+  Bot,
+  ArrowRight,
+  Loader2,
+  Sparkles,
+  FileText,
+  FileSearch,
+  Mail,
+  GitBranch,
+  CheckSquare
+} from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
 import styles from './DashboardPages.module.css';
@@ -11,27 +23,28 @@ const containerVariants = {
   hidden: { opacity: 0 },
   show: {
     opacity: 1,
-    transition: { staggerChildren: 0.1 }
+    transition: { staggerChildren: 0.06 }
   }
 };
 
 const itemVariants = {
-  hidden: { opacity: 0, y: 15 },
+  hidden: { opacity: 0, y: 10 },
   show: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 300, damping: 24 } }
 };
 
 const Dashboard = () => {
   const navigate = useNavigate();
   const { currentUser, dbUser } = useAuth();
-  const [stats, setStats] = useState({ tasksAutomated: 0, completedNotes: 0, hoursSaved: 0, emailsGenerated: 0, workflowsCreated: 0, aiChats: 0 });
+  const [stats, setStats] = useState({
+    tasksAutomated: 0,
+    completedNotes: 0,
+    hoursSaved: 0,
+    emailsGenerated: 0,
+    workflowsCreated: 0,
+    aiChats: 0
+  });
   const [activities, setActivities] = useState([]);
-  
-  // New State for Dashboard Overhaul
   const [recentChats, setRecentChats] = useState([]);
-  const [recentDocs, setRecentDocs] = useState([]);
-  const [recentWorkflows, setRecentWorkflows] = useState([]);
-  const [recentEmails, setRecentEmails] = useState([]);
-  
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -44,21 +57,15 @@ const Dashboard = () => {
           'Authorization': `Bearer ${token}`
         };
 
-        const [statsRes, activityRes, chatsRes, docsRes, workflowsRes, emailsRes] = await Promise.all([
+        const [statsRes, activityRes, chatsRes] = await Promise.all([
           fetch(`${API_BASE_URL}/api/users/stats`, { headers }),
           fetch(`${API_BASE_URL}/api/activities/user/${currentUser.uid}`, { headers }),
-          fetch(`${API_BASE_URL}/api/chat`, { headers }),
-          fetch(`${API_BASE_URL}/api/documents/user/${currentUser.uid}`, { headers }),
-          fetch(`${API_BASE_URL}/api/automations/workflows`, { headers }),
-          fetch(`${API_BASE_URL}/api/automations/emails`, { headers })
+          fetch(`${API_BASE_URL}/api/chat`, { headers })
         ]);
 
         if (statsRes.ok) setStats(await statsRes.json());
         if (activityRes.ok) setActivities(await activityRes.json());
-        if (chatsRes.ok) setRecentChats((await chatsRes.json()).slice(0, 3));
-        if (docsRes.ok) setRecentDocs((await docsRes.json()).slice(0, 3));
-        if (workflowsRes.ok) setRecentWorkflows((await workflowsRes.json()).slice(0, 3));
-        if (emailsRes.ok) setRecentEmails((await emailsRes.json()).slice(0, 3));
+        if (chatsRes.ok) setRecentChats((await chatsRes.json()).slice(0, 4));
       } catch (error) {
         console.error('Failed to fetch dashboard data:', error);
       } finally {
@@ -69,136 +76,203 @@ const Dashboard = () => {
     fetchDashboardData();
   }, [currentUser, dbUser]);
 
+  const firstName = dbUser?.name?.split(' ')[0] || currentUser?.displayName?.split(' ')[0] || 'User';
+
+  const tools = [
+    { name: 'Email Generator', desc: 'Draft professional emails', path: '/dashboard/automation/email', icon: <Mail size={19} />, color: '#244B42' },
+    { name: 'Meeting Notes', desc: 'Summarize transcripts', path: '/dashboard/automation/notes', icon: <FileText size={19} />, color: '#246A4D' },
+    { name: 'Task Breakdown', desc: 'Split projects into tasks', path: '/dashboard/automation/tasks', icon: <CheckSquare size={19} />, color: '#C99F62' },
+    { name: 'Workflow Creator', desc: 'Design structured flows', path: '/dashboard/automation/workflow', icon: <GitBranch size={19} />, color: '#4E7A65' },
+    { name: 'Analyzer', desc: 'Extract insights from files', path: '/dashboard/documents', icon: <FileSearch size={19} />, color: '#244B42' },
+    { name: 'Luma AI', desc: 'Conversational assistant', path: '/dashboard/chat?new=true', icon: <Bot size={19} />, color: '#C99F62' }
+  ];
+
   return (
-    <motion.div 
+    <motion.div
       className={styles.page}
       variants={containerVariants}
       initial="hidden"
       animate="show"
     >
-      <motion.header variants={itemVariants} className={styles.pageHeader}>
-        <h1 className={styles.pageTitle}>Welcome back, {dbUser?.name?.split(' ')[0] || currentUser?.displayName?.split(' ')[0] || 'User'}!</h1>
-        <p className={styles.pageSubtitle}>Here's a snapshot of your AI automation performance.</p>
-      </motion.header>
-
-      <motion.div variants={itemVariants} className={styles.quickActionsGrid}>
-        <Link to="/dashboard/chat?new=true" className={`${styles.quickActionCard} hover-glow`}>
-          <div className={styles.quickActionIcon} style={{ background: 'var(--btn-gradient)' }}><Bot size={20} /></div>
-          <span>New Chat</span>
-        </Link>
-        <Link to="/dashboard/automation" className={styles.quickActionCard}>
-          <div className={styles.quickActionIcon} style={{ background: 'var(--btn-gradient)' }}><Zap size={20} /></div>
-          <span>Run Workflow</span>
-        </Link>
-        <Link to="/dashboard/documents" className={styles.quickActionCard}>
-          <div className={styles.quickActionIcon} style={{ background: 'var(--btn-gradient)' }}><CheckCircle2 size={20} /></div>
-          <span>Analyze Doc</span>
-        </Link>
+      {/* Welcome Header Banner */}
+      <motion.div
+        variants={itemVariants}
+        style={{
+          background: 'var(--bg-card)',
+          border: '1px solid var(--border-color)',
+          borderRadius: '12px',
+          padding: '1.5rem 1.75rem',
+          display: 'flex',
+          flexWrap: 'wrap',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          gap: '1rem',
+          boxShadow: 'var(--shadow-sm)'
+        }}
+      >
+        <div>
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.72rem', letterSpacing: '0.08em', color: 'var(--color-accent-gold)', textTransform: 'uppercase' }}>
+            MERGE Workspace
+          </span>
+          <h1 className={styles.pageTitle} style={{ margin: '0.2rem 0 0.3rem' }}>
+            Welcome back, {firstName}
+          </h1>
+          <p className={styles.pageSubtitle} style={{ margin: 0 }}>
+            One Workspace. Everything Connected. Pick a tool or continue your recent work.
+          </p>
+        </div>
+        <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+          <Link to="/dashboard/chat?new=true" className={styles.quickActionCard} style={{ padding: '0.625rem 1.05rem' }}>
+            <Bot size={17} />
+            <span>New Chat</span>
+          </Link>
+          <Link to="/dashboard/documents" className={styles.quickActionCard} style={{ padding: '0.625rem 1.05rem' }}>
+            <FileSearch size={17} />
+            <span>Analyze Doc</span>
+          </Link>
+        </div>
       </motion.div>
 
-      <motion.div variants={itemVariants} className={styles.statsGrid}>
-        <Link to="/dashboard/automation" style={{textDecoration: 'none'}}>
+      {/* 4 Key Metrics */}
+      <motion.div
+        variants={itemVariants}
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+          gap: '1rem'
+        }}
+      >
+        <Link to="/dashboard/automation/tasks" style={{ textDecoration: 'none' }}>
           <Card className={styles.statCard}>
-            <div className={styles.statIcon} style={{ color: 'var(--color-primary)', backgroundColor: 'var(--bg-hover)' }}>
-              <Zap size={24} />
+            <div className={styles.statIcon}>
+              <Zap size={20} />
             </div>
             <div className={styles.statInfo}>
               <p className={styles.statLabel}>Tasks Automated</p>
-              <h3 className={styles.statValue}>
-                {loading ? <Loader2 size={20} className="spin" /> : stats.tasksAutomated}
-              </h3>
-            </div>
-          </Card>
-        </Link>
-        
-        <Link to="/dashboard/documents" style={{textDecoration: 'none'}}>
-          <Card className={styles.statCard}>
-            <div className={styles.statIcon} style={{ color: 'var(--color-success)', backgroundColor: 'var(--color-secondary)' }}>
-              <CheckCircle2 size={24} />
-            </div>
-            <div className={styles.statInfo}>
-              <p className={styles.statLabel}>Completed Notes</p>
-              <h3 className={styles.statValue}>
-                {loading ? <Loader2 size={20} className="spin" /> : stats.completedNotes}
-              </h3>
+              <h3 className={styles.statValue}>{loading ? <Loader2 size={18} className="spin" /> : stats.tasksAutomated}</h3>
             </div>
           </Card>
         </Link>
 
-        <Link to="/dashboard/automation" style={{textDecoration: 'none'}}>
+        <Link to="/dashboard/automation/email" style={{ textDecoration: 'none' }}>
           <Card className={styles.statCard}>
-            <div className={styles.statIcon} style={{ color: '#8B5CF6', backgroundColor: 'var(--color-secondary)' }}>
-              <Zap size={24} />
+            <div className={styles.statIcon}>
+              <Mail size={20} />
             </div>
             <div className={styles.statInfo}>
               <p className={styles.statLabel}>Emails Generated</p>
-              <h3 className={styles.statValue}>
-                {loading ? <Loader2 size={20} className="spin" /> : stats.emailsGenerated}
-              </h3>
+              <h3 className={styles.statValue}>{loading ? <Loader2 size={18} className="spin" /> : stats.emailsGenerated}</h3>
             </div>
           </Card>
         </Link>
-        
-        <Link to="/dashboard/automation" style={{textDecoration: 'none'}}>
+
+        <Link to="/dashboard/automation/workflow" style={{ textDecoration: 'none' }}>
           <Card className={styles.statCard}>
-            <div className={styles.statIcon} style={{ color: '#F59E0B', backgroundColor: 'var(--color-secondary)' }}>
-              <Zap size={24} />
+            <div className={styles.statIcon}>
+              <GitBranch size={20} />
             </div>
             <div className={styles.statInfo}>
               <p className={styles.statLabel}>Workflows</p>
-              <h3 className={styles.statValue}>
-                {loading ? <Loader2 size={20} className="spin" /> : stats.workflowsCreated}
-              </h3>
+              <h3 className={styles.statValue}>{loading ? <Loader2 size={18} className="spin" /> : stats.workflowsCreated}</h3>
             </div>
           </Card>
         </Link>
 
-        <Link to="/dashboard/chat" style={{textDecoration: 'none'}}>
-          <Card className={styles.statCard}>
-            <div className={styles.statIcon} style={{ color: '#6D5EF5', backgroundColor: 'var(--bg-hover)' }}>
-              <Bot size={24} />
-            </div>
-            <div className={styles.statInfo}>
-              <p className={styles.statLabel}>AI Chats</p>
-              <h3 className={styles.statValue}>
-                {loading ? <Loader2 size={20} className="spin" /> : stats.aiChats}
-              </h3>
-            </div>
-          </Card>
-        </Link>
-
-        <Link to="/dashboard" style={{textDecoration: 'none'}}>
-          <Card className={styles.statCard}>
-            <div className={styles.statIcon} style={{ color: 'var(--color-warning)', backgroundColor: 'var(--color-secondary)' }}>
-              <Clock size={24} />
-            </div>
-            <div className={styles.statInfo}>
-              <p className={styles.statLabel}>Hours Saved</p>
-              <h3 className={styles.statValue}>
-                {loading ? <Loader2 size={20} className="spin" /> : stats.hoursSaved}
-              </h3>
-            </div>
-          </Card>
-        </Link>
+        <Card className={styles.statCard}>
+          <div className={styles.statIcon} style={{ color: 'var(--color-accent-gold)' }}>
+            <Clock size={20} />
+          </div>
+          <div className={styles.statInfo}>
+            <p className={styles.statLabel}>Hours Saved</p>
+            <h3 className={styles.statValue}>{loading ? <Loader2 size={18} className="spin" /> : stats.hoursSaved}</h3>
+          </div>
+        </Card>
       </motion.div>
 
-      <motion.div variants={itemVariants} className={styles.grid2Col} style={{ marginTop: '1rem' }}>
-        
-        {/* Today's Activity / Recent Activity */}
+      {/* Main Split: Left (Tools + Recent Chats) | Right (Activity Feed) */}
+      <motion.div
+        variants={itemVariants}
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+          gap: '1.25rem',
+          alignItems: 'start'
+        }}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+          <Card className={styles.recentSection}>
+            <h3 className={styles.sectionTitle} style={{ marginTop: 0, marginBottom: '1rem' }}>Workspace Tools</h3>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '0.75rem' }}>
+              {tools.map(tool => (
+                <Link
+                  key={tool.name}
+                  to={tool.path}
+                  className={styles.compactCard}
+                  style={{ textDecoration: 'none', color: 'inherit', padding: '0.85rem 0.95rem', gap: '0.85rem' }}
+                >
+                  <div
+                    style={{
+                      color: tool.color,
+                      background: 'var(--color-accent-soft)',
+                      width: '36px',
+                      height: '36px',
+                      borderRadius: '8px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0
+                    }}
+                  >
+                    {tool.icon}
+                  </div>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <p style={{ margin: 0, fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-main)' }}>{tool.name}</p>
+                    <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>{tool.desc}</p>
+                  </div>
+                  <ArrowRight size={15} color="var(--text-muted)" />
+                </Link>
+              ))}
+            </div>
+          </Card>
+
+          <Card className={styles.recentSection}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+              <h3 className={styles.sectionTitle} style={{ margin: 0 }}>Recent Chats</h3>
+              <Link to="/dashboard/chat" style={{ fontSize: '0.825rem', fontWeight: 600, color: 'var(--color-primary)', textDecoration: 'none' }}>View all</Link>
+            </div>
+            <div className={styles.activityList}>
+              {loading ? (
+                <div style={{ textAlign: 'center', padding: '1rem' }}><Loader2 size={20} className="spin" /></div>
+              ) : recentChats.length === 0 ? (
+                <p style={{ color: 'var(--text-muted)', textAlign: 'center', margin: '1rem 0' }}>No recent chats yet.</p>
+              ) : (
+                recentChats.map(chat => (
+                  <div key={chat._id} className={styles.compactCard} onClick={() => navigate('/dashboard/chat')}>
+                    <div style={{ flex: 1, overflow: 'hidden' }}>
+                      <p style={{ margin: 0, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', color: 'var(--text-main)' }}>{chat.title}</p>
+                      <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-muted)' }}>{new Date(chat.updatedAt).toLocaleString()}</p>
+                    </div>
+                    <ArrowRight size={15} color="var(--text-muted)" />
+                  </div>
+                ))
+              )}
+            </div>
+          </Card>
+        </div>
+
         <Card className={styles.recentSection}>
-          <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem'}}>
-            <h3 className={styles.sectionTitle} style={{margin: 0}}>Activity Feed</h3>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.15rem' }}>
+            <h3 className={styles.sectionTitle} style={{ margin: 0 }}>Activity Feed</h3>
           </div>
-          
-          <div className={styles.activityList} style={{ maxHeight: '350px', overflowY: 'auto' }}>
+          <div className={styles.activityList} style={{ maxHeight: '460px', overflowY: 'auto' }}>
             {loading ? (
-              <div style={{display: 'flex', justifyContent: 'center', padding: '2rem', color: 'var(--text-muted)'}}>
-                <Loader2 size={24} className="spin" />
+              <div style={{ display: 'flex', justifyContent: 'center', padding: '2rem', color: 'var(--text-muted)' }}>
+                <Loader2 size={22} className="spin" />
               </div>
             ) : activities.length === 0 ? (
-              <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '3rem 1rem', color: 'var(--text-muted)', textAlign: 'center'}}>
-                <Sparkles size={32} style={{marginBottom: '1rem', color: 'var(--border-focus)'}} />
-                <p>No activity yet.</p>
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '3rem 1rem', color: 'var(--text-muted)', textAlign: 'center' }}>
+                <Sparkles size={28} style={{ marginBottom: '0.75rem', color: 'var(--color-accent-gold)' }} />
+                <p style={{ margin: 0 }}>No activity yet.</p>
               </div>
             ) : (
               activities.map(activity => (
@@ -206,7 +280,7 @@ const Dashboard = () => {
                   <div className={styles.activityDot}></div>
                   <div className={styles.activityContent}>
                     <p><strong>{activity.action}</strong></p>
-                    <p style={{fontSize: '0.875rem', color: 'var(--text-muted)'}}>{activity.details}</p>
+                    <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{activity.details}</p>
                     <span className={styles.activityTime}>{new Date(activity.createdAt).toLocaleString()}</span>
                   </div>
                 </div>
@@ -214,114 +288,7 @@ const Dashboard = () => {
             )}
           </div>
         </Card>
-
-        {/* Recent AI Conversations */}
-        <Card className={styles.recentSection}>
-          <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem'}}>
-            <h3 className={styles.sectionTitle} style={{margin: 0}}><Bot size={18} style={{marginRight: '8px'}}/> Recent Chats</h3>
-            <Link to="/dashboard/chat" style={{fontSize: '0.875rem', color: 'var(--color-primary)', textDecoration: 'none'}}>View all</Link>
-          </div>
-          <div className={styles.activityList}>
-            {loading ? (
-              <div style={{textAlign: 'center'}}><Loader2 size={20} className="spin" /></div>
-            ) : recentChats.length === 0 ? (
-              <p style={{color: 'var(--text-muted)', textAlign: 'center'}}>No recent chats.</p>
-            ) : (
-              recentChats.map(chat => (
-                <div key={chat._id} className={styles.compactCard} onClick={() => navigate('/dashboard/chat')}>
-                  <div style={{flex: 1, overflow: 'hidden'}}>
-                    <p style={{margin: 0, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}>{chat.title}</p>
-                    <p style={{margin: 0, fontSize: '0.75rem', color: 'var(--text-muted)'}}>{new Date(chat.updatedAt).toLocaleString()}</p>
-                  </div>
-                  <ArrowRight size={16} color="var(--text-muted)" />
-                </div>
-              ))
-            )}
-          </div>
-        </Card>
-
       </motion.div>
-
-      <motion.div variants={itemVariants} className={styles.grid3Col} style={{ marginTop: '1.5rem', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1.5rem' }}>
-        {/* Recently Uploaded Documents */}
-        <Card className={styles.recentSection}>
-          <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem'}}>
-            <h3 className={styles.sectionTitle} style={{margin: 0}}><FileText size={18} style={{marginRight: '8px'}}/> Recent Documents</h3>
-            <Link to="/dashboard/documents" style={{fontSize: '0.875rem', color: 'var(--color-primary)', textDecoration: 'none'}}>View all</Link>
-          </div>
-          <div className={styles.activityList}>
-            {loading ? (
-              <div style={{textAlign: 'center'}}><Loader2 size={20} className="spin" /></div>
-            ) : recentDocs.length === 0 ? (
-              <p style={{color: 'var(--text-muted)', textAlign: 'center'}}>No recent documents.</p>
-            ) : (
-              recentDocs.map(doc => (
-                <div key={doc._id} className={styles.compactCard} onClick={() => navigate('/dashboard/documents')}>
-                  <div style={{flex: 1, overflow: 'hidden'}}>
-                    <p style={{margin: 0, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}>{doc.title}</p>
-                    <p style={{margin: 0, fontSize: '0.75rem', color: 'var(--text-muted)'}}>{new Date(doc.createdAt).toLocaleDateString()}</p>
-                  </div>
-                  <ArrowRight size={16} color="var(--text-muted)" />
-                </div>
-              ))
-            )}
-          </div>
-        </Card>
-
-        {/* Recent Workflows */}
-        <Card className={styles.recentSection}>
-          <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem'}}>
-            <h3 className={styles.sectionTitle} style={{margin: 0}}><Settings size={18} style={{marginRight: '8px'}}/> Recent Workflows</h3>
-            <Link to="/dashboard/automation" style={{fontSize: '0.875rem', color: 'var(--color-primary)', textDecoration: 'none'}}>View all</Link>
-          </div>
-          <div className={styles.activityList}>
-            {loading ? (
-              <div style={{textAlign: 'center'}}><Loader2 size={20} className="spin" /></div>
-            ) : recentWorkflows.length === 0 ? (
-              <p style={{color: 'var(--text-muted)', textAlign: 'center'}}>No recent workflows.</p>
-            ) : (
-              recentWorkflows.map(wf => (
-                <div key={wf._id} className={styles.compactCard} onClick={() => navigate('/dashboard/automation')}>
-                  <div style={{flex: 1, overflow: 'hidden'}}>
-                    <p style={{margin: 0, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}>{wf.name}</p>
-                    <p style={{margin: 0, fontSize: '0.75rem', color: 'var(--text-muted)'}}>{new Date(wf.createdAt).toLocaleDateString()}</p>
-                  </div>
-                  <ArrowRight size={16} color="var(--text-muted)" />
-                </div>
-              ))
-            )}
-          </div>
-        </Card>
-
-        {/* Recent Emails */}
-        <Card className={styles.recentSection}>
-          <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem'}}>
-            <h3 className={styles.sectionTitle} style={{margin: 0}}><Mail size={18} style={{marginRight: '8px'}}/> Recent Emails</h3>
-            <Link to="/dashboard/automation" style={{fontSize: '0.875rem', color: 'var(--color-primary)', textDecoration: 'none'}}>View all</Link>
-          </div>
-          <div className={styles.activityList}>
-            {loading ? (
-              <div style={{textAlign: 'center'}}><Loader2 size={20} className="spin" /></div>
-            ) : recentEmails.length === 0 ? (
-              <p style={{color: 'var(--text-muted)', textAlign: 'center'}}>No recent emails.</p>
-            ) : (
-              recentEmails.map(email => (
-                <div key={email._id} className={styles.compactCard} onClick={() => navigate('/dashboard/automation')}>
-                  <div style={{flex: 1, overflow: 'hidden'}}>
-                    <p style={{margin: 0, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}>{email.topic}</p>
-                    <p style={{margin: 0, fontSize: '0.75rem', color: 'var(--text-muted)'}}>{new Date(email.createdAt).toLocaleDateString()}</p>
-                  </div>
-                  <ArrowRight size={16} color="var(--text-muted)" />
-                </div>
-              ))
-            )}
-          </div>
-        </Card>
-      </motion.div>
-      <style>{`
-        .spin { animation: spin 1s linear infinite; }
-        @keyframes spin { 100% { transform: rotate(360deg); } }
-      `}</style>
     </motion.div>
   );
 };

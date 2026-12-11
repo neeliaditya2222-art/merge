@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import Sidebar from '../components/Sidebar/Sidebar';
 import TopNav from '../components/TopNav/TopNav';
 import styles from './DashboardLayout.module.css';
@@ -6,38 +8,36 @@ import styles from './DashboardLayout.module.css';
 const DashboardLayout = () => {
   const location = useLocation();
   const isChatPage = location.pathname === '/dashboard/chat';
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
     <div className={styles.layout}>
-      {/* Premium animated background elements */}
-      <div className={styles.leftGlow} />
-      <div className={styles.rightGlow} />
-      
-      <div className={styles.particles}>
-        {[...Array(8)].map((_, i) => (
-          <div 
-            key={i} 
-            className={styles.particle} 
-            style={{
-              left: `${10 + Math.random() * 80}%`,
-              top: `${10 + Math.random() * 80}%`,
-              animationDelay: `${i * 0.7}s`,
-              animationDuration: `${5 + Math.random() * 5}s`,
-              width: `${4 + Math.random() * 4}px`,
-              height: `${4 + Math.random() * 4}px`,
-            }} 
-          />
-        ))}
-      </div>
-
-      <Sidebar />
+      {mobileOpen && (
+        <div
+          className={styles.mobileBackdrop}
+          onClick={() => setMobileOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+      <Sidebar mobileOpen={mobileOpen} onCloseMobile={() => setMobileOpen(false)} />
       <div className={styles.contentWrapper}>
-        <TopNav />
+        <TopNav onOpenMobileMenu={() => setMobileOpen(true)} />
         <main
-          className={`${styles.mainContent} page-transition`}
+          className={styles.mainContent}
           style={isChatPage ? { overflow: 'hidden', padding: '1rem' } : undefined}
         >
-          <Outlet />
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={location.pathname}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.2, ease: 'easeOut' }}
+              style={{ height: isChatPage ? '100%' : 'auto' }}
+            >
+              <Outlet />
+            </motion.div>
+          </AnimatePresence>
         </main>
       </div>
     </div>

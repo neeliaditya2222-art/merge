@@ -1,10 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Sparkles } from 'lucide-react';
-import Button from '../../components/Button/Button';
-import Input from '../../components/Input/Input';
-import Card from '../../components/Card/Card';
+import { ArrowRight } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import MergeLogo from '../../components/Brand/MergeLogo';
 import styles from './Auth.module.css';
 
 const ForgotPassword = () => {
@@ -12,7 +10,7 @@ const ForgotPassword = () => {
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
-  
+
   const { resetPassword } = useAuth();
 
   const handleSubmit = async (e) => {
@@ -32,13 +30,12 @@ const ForgotPassword = () => {
 
   return (
     <div className={styles.authContainer}>
-      <Card className={styles.authCard}>
+      <div className={styles.authCard}>
         <div className={styles.header}>
           <Link to="/" className={styles.logo}>
-            <Sparkles className={styles.logoIcon} />
-            <span>FlowMind AI</span>
+            <MergeLogo size={28} />
           </Link>
-          <h2>Password Reset</h2>
+          <h2>Reset your password</h2>
           <p>Enter your email and we'll send you a link to reset your password.</p>
         </div>
 
@@ -47,25 +44,27 @@ const ForgotPassword = () => {
 
         <form onSubmit={handleSubmit} className={styles.form}>
           <div className={styles.inputGroup}>
-            <Input 
-              type="email" 
-              label="Email Address" 
-              placeholder="name@company.com" 
+            <label htmlFor="reset-email">Email Address</label>
+            <input
+              id="reset-email"
+              type="email"
+              placeholder="name@company.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
+              autoComplete="email"
             />
           </div>
-          
-          <Button type="submit" variant="primary" className={styles.submitBtn} disabled={loading}>
-            {loading ? 'Sending...' : 'Reset Password'}
-          </Button>
+
+          <button type="submit" className={styles.submitBtn} disabled={loading}>
+            {loading ? 'Sending...' : <>Send Reset Link <ArrowRight size={16} /></>}
+          </button>
         </form>
 
         <div className={styles.footer}>
           Remember your password? <Link to="/login" className={styles.link}>Sign in</Link>
         </div>
-      </Card>
+      </div>
     </div>
   );
 };

@@ -267,6 +267,34 @@ describe('AI Backend Tests', () => {
       expect(res.status).toBe(503);
       expect(res.body.error).toContain('Failed to reach Google AI servers');
     });
+
+    it('should classify deprecated/unavailable model 404 as 400 rather than 503 network error', async () => {
+      const err = new Error('[GoogleGenerativeAI Error]: Error fetching from https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent: [404 ] This model models/gemini-2.5-flash is no longer available to new users.');
+      err.status = 404;
+      mockSendMessage.mockRejectedValueOnce(err);
+
+      const res = await request(app)
+        .post('/api/chat/undefined/message')
+        .set('Authorization', 'Bearer valid-token')
+        .send({ message: 'Hello' });
+
+      expect(res.status).toBe(400);
+      expect(res.body.error).toContain('configured AI model is unsupported or deprecated');
+    });
+
+    it('should distinguish upstream Gemini 503 high demand from local network failure', async () => {
+      const err = new Error('[GoogleGenerativeAI Error]: Error fetching from https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent: [503 ] This model is currently experiencing high demand.');
+      err.status = 503;
+      mockSendMessage.mockRejectedValueOnce(err);
+
+      const res = await request(app)
+        .post('/api/chat/undefined/message')
+        .set('Authorization', 'Bearer valid-token')
+        .send({ message: 'Hello' });
+
+      expect(res.status).toBe(503);
+      expect(res.body.error).toBe('Google AI service is temporarily unavailable. Please try again later.');
+    });
   });
 
 });

@@ -1,15 +1,33 @@
 import { useState, useEffect, useRef } from 'react';
-import { Bell, Search, Menu, User, LogOut, FileText, MessageSquare, CheckSquare, GitBranch, Mail } from 'lucide-react';
+import { Bell, Search, Menu, User, LogOut, FileText, MessageSquare, CheckSquare, GitBranch, Mail, Sun, Moon } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useTheme } from '../../context/ThemeContext';
 import Dropdown from '../Dropdown/Dropdown';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useLocation } from 'react-router-dom';
 import styles from './TopNav.module.css';
 import { motion, AnimatePresence } from 'framer-motion';
 import { API_BASE_URL } from '../../config/api';
 
-const TopNav = () => {
+const PAGE_TITLES = {
+  '/dashboard': 'Dashboard',
+  '/dashboard/automation/email': 'Email Generator',
+  '/dashboard/automation/notes': 'Meeting Notes',
+  '/dashboard/automation/tasks': 'Task Breakdown',
+  '/dashboard/automation/workflow': 'Workflow Creator',
+  '/dashboard/automation': 'Workspace Tools',
+  '/dashboard/documents': 'Analyzer',
+  '/dashboard/chat': 'Luma AI',
+  '/profile': 'Profile',
+  '/settings': 'Settings',
+  '/help': 'Help & Support',
+};
+
+const TopNav = ({ onOpenMobileMenu }) => {
   const { currentUser, dbUser, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
+  const location = useLocation();
+  const pageTitle = PAGE_TITLES[location.pathname] || 'Workspace';
   
   // Search state
   const [searchQuery, setSearchQuery] = useState('');
@@ -158,9 +176,14 @@ const TopNav = () => {
   return (
     <header className={styles.header}>
       <div className={styles.left}>
-        <button className={styles.menuBtn}>
+        <button type="button" className={styles.menuBtn} onClick={onOpenMobileMenu} aria-label="Open navigation menu">
           <Menu size={20} />
         </button>
+        <div className={styles.breadcrumb}>
+          <span className={styles.breadcrumbRoot}>MERGE</span>
+          <span className={styles.breadcrumbSep}>/</span>
+          <span className={styles.breadcrumbCurrent}>{pageTitle}</span>
+        </div>
         <div className={styles.searchBar} ref={searchRef}>
           <Search size={18} className={styles.searchIcon} />
           <input 
@@ -211,6 +234,7 @@ const TopNav = () => {
       </div>
       
       <div className={styles.right}>
+        <button className={styles.iconBtn} onClick={toggleTheme} title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} aria-label="Toggle theme">{theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}</button>
         {/* Notifications */}
         <div ref={notifRef} style={{ position: 'relative' }}>
           <button 

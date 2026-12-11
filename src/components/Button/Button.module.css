@@ -20,14 +20,14 @@
 
 /* Primary Button (Vercel/Linear style deep black with subtle white glow or opposite for dark) */
 .primary {
-  background: linear-gradient(135deg, #6366f1, #7c3aed);
-  color: #fff;
-  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  background: #244B42;
+  color: #F5F4EF;
+  box-shadow: var(--shadow-sm);
 }
 
 .primary:hover {
-  box-shadow: 0 4px 16px rgba(99, 102, 241, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.3);
-  transform: translateY(-1px);
+  background: #1B3932;
+  box-shadow: var(--shadow-md);
 }
 
 .primary:disabled {
@@ -39,24 +39,21 @@
 
 /* Secondary Button */
 .secondary {
-  background-color: rgba(255, 255, 255, 0.05);
+  background-color: var(--color-secondary);
   color: var(--text-main);
-  border-color: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  box-shadow: var(--shadow-sm);
+  border-color: var(--border-color);
 }
 
 .secondary:hover {
-  background-color: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.2);
+  background-color: var(--color-secondary-hover);
+  border-color: var(--border-strong);
 }
 
 /* Outline Button */
 .outline {
   background-color: transparent;
   color: var(--text-main);
-  border-color: rgba(255, 255, 255, 0.1);
+  border-color: var(--border-color);
 }
 
 .outline:hover {

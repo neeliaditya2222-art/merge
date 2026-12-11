@@ -2,6 +2,7 @@ import { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { AuthProvider } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
 import ErrorBoundary from './components/ErrorBoundary/ErrorBoundary';
 import './App.css';
 
@@ -85,6 +86,10 @@ const AppContent = () => {
             <Route path="/dashboard/chat" element={<ChatAssistant />} />
             <Route path="/dashboard/documents" element={<DocumentAnalyzer />} />
             <Route path="/dashboard/automation" element={<AutomationHub />} />
+            <Route path="/dashboard/automation/email" element={<AutomationHub tool="email" />} />
+            <Route path="/dashboard/automation/notes" element={<AutomationHub tool="notes" />} />
+            <Route path="/dashboard/automation/tasks" element={<AutomationHub tool="tasks" />} />
+            <Route path="/dashboard/automation/workflow" element={<AutomationHub tool="workflow" />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/help" element={<Help />} />
@@ -98,9 +103,11 @@ const AppContent = () => {
 function App() {
   return (
     <ErrorBoundary>
-      <AuthProvider>
-        <AppContent />
-      </AuthProvider>
+      <ThemeProvider>
+        <AuthProvider>
+          <AppContent />
+        </AuthProvider>
+      </ThemeProvider>
     </ErrorBoundary>
   );
 }

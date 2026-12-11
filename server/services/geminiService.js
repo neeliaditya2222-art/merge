@@ -3,7 +3,7 @@ const { GoogleGenerativeAI } = require('@google/generative-ai');
 class GeminiService {
   constructor() {
     this.genAI = null;
-    this.modelName = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+    this.modelName = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
     this.init();
   }
 
@@ -15,22 +15,53 @@ class GeminiService {
 
   _handleError(error) {
     const msg = error.message || '';
+    const httpStatus = error.status;
     
     // Log the actual error stack securely on the server
     console.error('[GeminiService Error]:', error.stack || error);
 
     const customError = new Error();
 
-    if (msg.includes('API_KEY_INVALID') || msg.includes('API key not valid')) {
+    if (
+      httpStatus === 401 ||
+      httpStatus === 403 ||
+      msg.includes('API_KEY_INVALID') ||
+      msg.includes('API key not valid') ||
+      msg.includes('PERMISSION_DENIED')
+    ) {
       customError.status = 401;
       customError.message = 'Invalid AI Assistant configuration. Please verify API keys.';
-    } else if (msg.includes('not found') || msg.includes('unsupported')) {
+    } else if (
+      httpStatus === 404 ||
+      httpStatus === 400 ||
+      msg.includes('not found') ||
+      msg.includes('unsupported') ||
+      msg.includes('no longer available') ||
+      msg.includes('deprecated')
+    ) {
       customError.status = 400;
       customError.message = 'The configured AI model is unsupported or deprecated. Please check the model name.';
-    } else if (msg.includes('quota') || msg.includes('429')) {
+    } else if (httpStatus === 429 || msg.includes('quota') || msg.includes('429')) {
       customError.status = 429;
       customError.message = 'AI rate limit exceeded. Please try again later.';
-    } else if (msg.includes('fetch') || msg.includes('network') || msg.includes('ECONN') || msg.includes('timeout')) {
+    } else if (
+      httpStatus === 503 ||
+      httpStatus === 502 ||
+      msg.includes('high demand') ||
+      msg.includes('overloaded')
+    ) {
+      customError.status = 503;
+      customError.message = 'Google AI service is temporarily unavailable. Please try again later.';
+    } else if (
+      !httpStatus &&
+      (msg.includes('fetch failed') ||
+        msg.includes('network') ||
+        msg.includes('ECONN') ||
+        msg.includes('ENOTFOUND') ||
+        msg.includes('ETIMEDOUT') ||
+        msg.includes('timeout') ||
+        error.name === 'AbortError')
+    ) {
       customError.status = 503;
       customError.message = 'Failed to reach Google AI servers. Please check your network connection.';
     } else {
@@ -128,7 +159,18 @@ class GeminiService {
         console.error(`[Gemini Attempt ${attempt} Failed]: ${msg}`);
         
         // Do not retry non-transient errors
-        if (msg.includes('API_KEY_INVALID') || msg.includes('not found') || msg.includes('unsupported') || msg.includes('quota')) {
+        if (
+          error.status === 400 ||
+          error.status === 401 ||
+          error.status === 403 ||
+          error.status === 404 ||
+          msg.includes('API_KEY_INVALID') ||
+          msg.includes('API key not valid') ||
+          msg.includes('not found') ||
+          msg.includes('unsupported') ||
+          msg.includes('no longer available') ||
+          msg.includes('quota')
+        ) {
             throw this._handleError(error);
         }
         

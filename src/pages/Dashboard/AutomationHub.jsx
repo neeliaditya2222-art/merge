@@ -23,9 +23,18 @@ import { useAuth } from '../../context/AuthContext';
 import styles from './AutomationHub.module.css';
 import { API_BASE_URL } from '../../config/api';
 
-const AutomationHub = () => {
+const AutomationHub = ({ tool: fixedTool = null }) => {
   const { currentUser } = useAuth();
-  const [activeTool, setActiveTool] = useState(null);
+  const [activeTool, setActiveTool] = useState(fixedTool);
+
+  useEffect(() => {
+    setActiveTool(fixedTool);
+    setResult(null);
+    setError('');
+    setRateLimitError(false);
+    setCopied(false);
+    setSaved(false);
+  }, [fixedTool]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [rateLimitError, setRateLimitError] = useState(false);
@@ -117,28 +126,28 @@ const AutomationHub = () => {
       name: 'Email Generator',
       description: 'Draft professional emails instantly based on a topic and tone.',
       icon: <Mail size={24} />,
-      color: '#4F46E5'
+      color: 'var(--color-accent)'
     },
     {
       id: 'notes',
       name: 'Meeting Notes',
       description: 'Transform raw transcripts or messy bullets into structured meeting minutes.',
       icon: <FileText size={24} />,
-      color: '#10B981'
+      color: '#246A4D'
     },
     {
       id: 'tasks',
       name: 'Task Breakdown',
       description: 'Break down large projects into actionable, trackable task lists.',
       icon: <CheckSquare size={24} />,
-      color: '#F59E0B'
+      color: '#C99F62'
     },
     {
       id: 'workflow',
       name: 'Workflow Creator',
       description: 'Design automated business workflows based on plain text descriptions.',
       icon: <GitBranch size={24} />,
-      color: '#8B5CF6'
+      color: 'var(--color-accent)'
     }
   ];
 
@@ -309,9 +318,11 @@ const AutomationHub = () => {
     return (
       <div className={styles.toolView}>
         <div className={styles.toolHeader}>
-          <button className={styles.backBtn} onClick={() => { setActiveTool(null); setResult(null); setRateLimitError(false); setError(''); }}>
-            <ArrowLeft size={20} />
-          </button>
+          {!fixedTool && (
+            <button className={styles.backBtn} onClick={() => { setActiveTool(null); setResult(null); setRateLimitError(false); setError(''); }}>
+              <ArrowLeft size={20} />
+            </button>
+          )}
           <h2>{tool.name}</h2>
           
           {(activeTool === 'email' || activeTool === 'workflow' || activeTool === 'tasks') && (
@@ -490,7 +501,7 @@ const AutomationHub = () => {
                 {result && (typeof result === 'string') && (
                   <>
                     <button className={styles.copyBtn} onClick={() => handleCopy(result)}>
-                      {copied ? <Check size={16} color="#10B981" /> : <Copy size={16} />}
+                      {copied ? <Check size={16} color="#246A4D" /> : <Copy size={16} />}
                       {copied ? 'Copied' : 'Copy'}
                     </button>
                     <button className={styles.copyBtn} onClick={() => {
@@ -506,7 +517,7 @@ const AutomationHub = () => {
                   </>
                 )}
                 {result && saved && (activeTool === 'tasks' || activeTool === 'workflow') && (
-                  <span style={{color: '#10B981', display: 'flex', alignItems: 'center', gap: '5px', fontSize: '14px', fontWeight: '500'}}>
+                  <span style={{color: '#246A4D', display: 'flex', alignItems: 'center', gap: '5px', fontSize: '14px', fontWeight: '500'}}>
                     <Save size={16} /> Autosaved
                   </span>
                 )}

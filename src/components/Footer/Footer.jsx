@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { Sparkles, Mail } from 'lucide-react';
+import { Mail } from 'lucide-react';
+import MergeLogo from '../Brand/MergeLogo';
 import styles from './Footer.module.css';
 
 const Footer = () => {
@@ -13,13 +14,11 @@ const Footer = () => {
       <div className={`container ${styles.grid}`}>
         <div className={styles.brandInfo}>
           <Link to="/" className={styles.logo}>
-            <div className={styles.logoSquare}>
-              <Sparkles size={16} />
-            </div>
-            <span>FlowMind AI</span>
+            <MergeLogo size={28} />
           </Link>
+          <p className={styles.tagline}>One Workspace. Everything Connected.</p>
           <p className={styles.description}>
-            The intelligent workflow assistant that helps you automate daily business tasks using Gemini AI.
+            Bring your emails, meetings, tasks, workflows, and intelligent assistance together in one unified workspace.
           </p>
         </div>
 
@@ -31,23 +30,24 @@ const Footer = () => {
         </div>
 
         <div className={styles.linksGroup}>
-          <h4 className={styles.linksTitle}>Resources</h4>
+          <h4 className={styles.linksTitle}>Workspace</h4>
           <Link to="/signup" className={styles.link}>Get Started</Link>
           <Link to="/login" className={styles.link}>Sign In</Link>
-          <a href="mailto:support@flowmind.ai" className={styles.link}>Help Center</a>
+          <Link to="/help" className={styles.link}>Help & Support</Link>
         </div>
 
         <div className={styles.linksGroup}>
           <h4 className={styles.linksTitle}>Get in Touch</h4>
-          <p className={styles.contactText}>Have questions? We're here to help you get started.</p>
-          <a href="mailto:support@flowmind.ai" className={styles.contactBtn}>
-            <Mail size={16} />
-            support@flowmind.ai
+          <p className={styles.contactText}>Questions about MERGE Workspace? Reach out to our team.</p>
+          <a href="mailto:support@mergeworkspace.com" className={styles.contactBtn}>
+            <Mail size={15} />
+            support@mergeworkspace.com
           </a>
         </div>
       </div>
       <div className={`container ${styles.bottomBar}`}>
-        <p>&copy; {new Date().getFullYear()} FlowMind AI. All rights reserved.</p>
+        <p>&copy; {new Date().getFullYear()} MERGE Workspace. All rights reserved.</p>
+        <span className={styles.monoTag}>One Workspace. Everything Connected.</span>
       </div>
     </footer>
   );

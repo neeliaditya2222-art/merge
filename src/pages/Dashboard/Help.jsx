@@ -71,7 +71,7 @@ const Help = () => {
     <div className={styles.page}>
       <header className={styles.pageHeader}>
         <h1 className={styles.pageTitle}>Help & Support</h1>
-        <p className={styles.pageSubtitle}>Learn how to master FlowMind AI.</p>
+        <p className={styles.pageSubtitle}>Learn how to master MERGE Workspace.</p>
       </header>
 
       <div className={styles.grid2Col}>
@@ -185,7 +185,7 @@ const Help = () => {
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
             >
               <div className={styles.modalHeader} style={{ position: 'sticky', top: 0, backgroundColor: 'var(--bg-card)', zIndex: 10, padding: '1.5rem', margin: '-1.5rem -1.5rem 1.5rem -1.5rem', borderBottom: '1px solid var(--border-color)'}}>
-                <h2>FlowMind Documentation</h2>
+                <h2>MERGE Documentation</h2>
                 <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
                   <input type="text" placeholder="Search documentation..." style={{ padding: '0.5rem 1rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-color)', backgroundColor: 'var(--bg-input)', outline: 'none' }} />
                   <button onClick={() => setIsDocsOpen(false)} className={styles.closeBtn}><X size={20} /></button>
@@ -194,7 +194,7 @@ const Help = () => {
               
               <div className={styles.docsContent}>
                 <h3>Getting Started</h3>
-                <p>Welcome to FlowMind! This documentation will help you get started with the core features of the platform.</p>
+                <p>Welcome to MERGE! This documentation will help you get started with the core features of the platform.</p>
                 <hr style={{ borderColor: 'var(--border-color)', margin: '1.5rem 0' }} />
                 
                 <h3>Luma</h3>

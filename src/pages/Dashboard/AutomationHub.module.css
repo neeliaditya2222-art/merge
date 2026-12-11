@@ -22,38 +22,34 @@
   font-size: 2.25rem;
   font-weight: 800;
   letter-spacing: -0.03em;
-  background: linear-gradient(135deg, #ffffff, #a78bfa);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: var(--text-main);
 }
 
 .header p {
-  color: rgba(255, 255, 255, 0.65);
+  color: var(--text-secondary);
   font-size: 1.05rem;
   margin: 0;
 }
 
 .suggestionWidget {
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.08), rgba(6, 182, 212, 0.08));
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(135deg, var(--color-accent-soft), rgba(6, 182, 212, 0.08));
+  border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
   padding: 1.5rem;
   display: flex;
   align-items: center;
   gap: 1.25rem;
   box-shadow: var(--shadow-sm);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  
 }
 
 .suggestionIcon {
-  color: #a78bfa;
-  background-color: rgba(255, 255, 255, 0.04);
+  color: var(--color-primary);
+  background-color: var(--bg-card);
   padding: 0.75rem;
   border-radius: 50%;
   box-shadow: var(--shadow-sm);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border-color);
 }
 
 .suggestionText h4 {
@@ -76,13 +72,12 @@
 }
 
 .toolCard {
-  background-color: rgba(255, 255, 255, 0.03);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background-color: var(--bg-card);
+  
   border-radius: var(--radius-lg);
   padding: 1.5rem;
   box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border-color);
   cursor: pointer;
   transition: all var(--transition-normal);
   display: flex;
@@ -96,15 +91,15 @@
   content: '';
   position: absolute;
   top: 0; left: 0; right: 0; bottom: 0;
-  background: radial-gradient(100% 100% at 0% 0%, rgba(255,255,255,0.05) 0%, transparent 100%);
+  background: radial-gradient(100% 100% at 0% 0%, var(--bg-card) 0%, transparent 100%);
   pointer-events: none;
 }
 
 .toolCard:hover {
   transform: translateY(-4px);
-  background-color: rgba(255, 255, 255, 0.06);
-  box-shadow: 0 8px 32px rgba(99, 102, 241, 0.15);
-  border-color: rgba(99, 102, 241, 0.3);
+  background-color: var(--border-color);
+  box-shadow: 0 8px 32px var(--color-accent-soft);
+  border-color: var(--color-accent-soft);
 }
 
 .iconWrapper {
@@ -134,28 +129,27 @@
 
 /* Tool View Styles */
 .toolView {
-  background-color: rgba(255, 255, 255, 0.02);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background-color: var(--bg-card);
+  
   border-radius: var(--radius-lg);
   box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border-color);
   overflow: hidden;
   animation: fadeIn 0.3s ease-out;
 }
 
 .toolHeader {
   padding: 1.25rem 1.5rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid var(--border-color);
   display: flex;
   align-items: center;
   gap: 1rem;
-  background: rgba(15, 10, 46, 0.2);
+  background: var(--bg-card);
 }
 
 .backBtn {
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
   color: var(--text-muted);
   cursor: pointer;
   display: flex;
@@ -167,9 +161,9 @@
 }
 
 .backBtn:hover {
-  background-color: rgba(255, 255, 255, 0.06);
+  background-color: var(--border-color);
   color: var(--text-main);
-  border-color: rgba(255, 255, 255, 0.15);
+  border-color: var(--border-strong);
 }
 
 .toolHeader h2 {
@@ -187,7 +181,7 @@
 
 .formArea {
   padding: 2rem;
-  border-right: 1px solid rgba(255, 255, 255, 0.06);
+  border-right: 1px solid var(--border-color);
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
@@ -216,8 +210,8 @@
 }
 
 .copyBtn {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
   color: var(--text-muted);
   cursor: pointer;
   display: flex;
@@ -232,15 +226,15 @@
 
 .copyBtn:hover {
   color: var(--text-main);
-  border-color: rgba(255, 255, 255, 0.15);
-  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--border-strong);
+  background: var(--border-color);
 }
 
 .markdownResult {
-  background-color: rgba(255, 255, 255, 0.02);
+  background-color: var(--bg-card);
   padding: 2rem;
   border-radius: var(--radius-lg);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border-color);
   flex: 1;
   overflow-y: auto;
   line-height: 1.7;
@@ -283,9 +277,9 @@
 
 .formGroup input, .formGroup select, .formGroup textarea {
   padding: 0.75rem 1rem;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
-  background-color: rgba(255, 255, 255, 0.04);
+  background-color: var(--bg-card);
   color: var(--text-main);
   font-family: inherit;
   font-size: 0.9375rem;
@@ -295,9 +289,9 @@
 }
 
 .formGroup input:focus, .formGroup select:focus, .formGroup textarea:focus {
-  border-color: #6366f1;
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
-  background-color: rgba(255, 255, 255, 0.06);
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+  background-color: var(--border-color);
 }
 
 .formGroup textarea {
@@ -319,8 +313,8 @@
 
 /* Tasks Result Style */
 .taskItem {
-  background-color: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
   padding: 1.25rem;
   border-radius: var(--radius-md);
   margin-bottom: 1rem;
@@ -328,8 +322,8 @@
 }
 
 .taskItem:hover {
-  border-color: rgba(99, 102, 241, 0.3);
-  background-color: rgba(255, 255, 255, 0.05);
+  border-color: var(--color-accent-soft);
+  background-color: var(--bg-card);
 }
 
 .taskItem h4 {
@@ -352,7 +346,7 @@
   
   .formArea {
     border-right: none;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    border-bottom: 1px solid var(--border-color);
   }
 }
 
@@ -361,7 +355,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--bg-card);
   border: 1px solid rgba(255, 255, 255, 0.1);
   color: var(--text-main);
   padding: 0.5rem 1rem;
@@ -374,7 +368,7 @@
 
 .historyToggleBtn:hover {
   background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(99, 102, 241, 0.4);
+  border-color: var(--color-accent-soft);
 }
 
 .historyContainer {
@@ -390,8 +384,8 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
   padding: 0.75rem 1.25rem;
   border-radius: var(--radius-lg);
 }
@@ -416,8 +410,8 @@
 }
 
 .historyCard {
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
   padding: 1.25rem;
   display: flex;
@@ -427,8 +421,8 @@
 }
 
 .historyCard:hover {
-  background: rgba(255, 255, 255, 0.04);
-  border-color: rgba(99, 102, 241, 0.3);
+  background: var(--bg-card);
+  border-color: var(--color-accent-soft);
   transform: translateY(-2px);
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
 }
@@ -495,7 +489,7 @@
  left: 0;
  right: 0;
  height: 40px;
- background: linear-gradient(transparent, rgba(15, 10, 46, 0.95));
+ background: linear-gradient(transparent, var(--bg-card));
 }
 
 .historyPreview p {
